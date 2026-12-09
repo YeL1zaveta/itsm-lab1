@@ -1,21 +1,22 @@
 ---
 lab6_change:
-  id: CHG-20261209T191758Z
-  candidate: "itsmlab.local/lab6-candidate:e93311bf7a6b"
+  id: CHG-20261209T200806Z
+  candidate: "itsmlab.local/lab6-candidate:99bffd0578c2"
   stable: "ghcr.io/swasik/svcdesk-v2-seeded:2.0.0"
   strategy: canary
   change_type: standard
   risk: low
   rollback_plan: "weights back to 100/0 in one call to Caddy admin API; svcdesk 2.0.0 is never restarted and keeps serving throughout"
-  started: 2026-12-09T19:17:58Z
-  finished: 2026-12-09T19:18:16Z
+  started: 2026-12-09T20:08:06Z
+  finished: 2026-12-09T20:08:29Z
   outcome: rolled-back
-  reason: "availability: 13 of 39 canary searches failed (32.6 %) against a 5.0 % threshold at weight 10"
+  reason: "latency: 16 of 30 canary searches were slower than 0.3s (53.2 %) against a 10.0 % threshold at weight 5"
   actions:
-    - {at: 2026-12-09T19:18:01Z, action: "start svcdesk-canary with the candidate at weight 0", autonomy: closed-loop}
-    - {at: 2026-12-09T19:18:01Z, action: "set weights 90/10 (canary at 10 %)", autonomy: closed-loop}
-    - {at: 2026-12-09T19:18:16Z, action: "read the canary's SLIs from Prometheus (step 1, 10 %: 39 searches, 13 5xx, 0 slow)", autonomy: read-only}
-    - {at: 2026-12-09T19:18:16Z, action: "set weights 100/0 (roll back): availability: 13 of 39 canary searches failed (32.6 %) against a 5.0 % threshold at weight", autonomy: closed-loop}
+    - {at: 2026-12-09T20:08:08Z, action: "start svcdesk-canary with the candidate at weight 0", autonomy: closed-loop}
+    - {at: 2026-12-09T20:08:08Z, action: "set weights 95/5 (canary at 5 %)", autonomy: closed-loop}
+    - {at: 2026-12-09T20:08:24Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 20 searches, 0 5xx, 10 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:08:29Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 30 searches, 0 5xx, 16 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:08:29Z, action: "set weights 100/0 (roll back): latency: 16 of 30 canary searches were slower than 0.3s (53.2 %) against a 10.0 % threshol", autonomy: closed-loop}
 ---
 # Change record
 

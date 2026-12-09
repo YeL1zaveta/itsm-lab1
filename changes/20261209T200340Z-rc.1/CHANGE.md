@@ -1,22 +1,25 @@
 ---
 lab6_change:
-  id: CHG-20261209T191311Z
-  candidate: "itsmlab.local/lab6-candidate:9e87e3cd193b"
+  id: CHG-20261209T200340Z
+  candidate: "itsmlab.local/lab6-candidate:f894c3a11e07"
   stable: "ghcr.io/swasik/svcdesk-v2-seeded:2.0.0"
   strategy: canary
   change_type: standard
   risk: low
   rollback_plan: "weights back to 100/0 in one call to Caddy admin API; svcdesk 2.0.0 is never restarted and keeps serving throughout"
-  started: 2026-12-09T19:13:11Z
-  finished: 2026-12-09T19:13:35Z
+  started: 2026-12-09T20:03:40Z
+  finished: 2026-12-09T20:04:20Z
   outcome: rolled-back
-  reason: "no data: the canary got 0 searches in 10s where its weight 10 % predicts about 40 - its searches stopped arriving"
+  reason: "no data: the canary got 0 searches in 10s where its weight 5 % predicts about 20 - its searches stopped arriving"
   actions:
-    - {at: 2026-12-09T19:13:14Z, action: "start svcdesk-canary with the candidate at weight 0", autonomy: closed-loop}
-    - {at: 2026-12-09T19:13:14Z, action: "set weights 90/10 (canary at 10 %)", autonomy: closed-loop}
-    - {at: 2026-12-09T19:13:30Z, action: "read the canary's SLIs from Prometheus (step 1, 10 %: 36 searches, 0 5xx, 0 slow)", autonomy: read-only}
-    - {at: 2026-12-09T19:13:35Z, action: "read the canary's SLIs from Prometheus (step 1, 10 %: 30 searches, 0 5xx, 0 slow)", autonomy: read-only}
-    - {at: 2026-12-09T19:13:35Z, action: "set weights 100/0 (roll back): no data: the canary got 0 searches in 10s where its weight 10 % predicts about 40 - its se", autonomy: closed-loop}
+    - {at: 2026-12-09T20:03:42Z, action: "start svcdesk-canary with the candidate at weight 0", autonomy: closed-loop}
+    - {at: 2026-12-09T20:03:42Z, action: "set weights 95/5 (canary at 5 %)", autonomy: closed-loop}
+    - {at: 2026-12-09T20:03:58Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 19 searches, 0 5xx, 0 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:04:03Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 31 searches, 0 5xx, 0 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:04:09Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 39 searches, 0 5xx, 0 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:04:14Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 33 searches, 0 5xx, 0 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:04:20Z, action: "read the canary's SLIs from Prometheus (step 1, 5 %: 20 searches, 0 5xx, 0 slow)", autonomy: read-only}
+    - {at: 2026-12-09T20:04:20Z, action: "set weights 100/0 (roll back): no data: the canary got 0 searches in 10s where its weight 5 % predicts about 20 - its sea", autonomy: closed-loop}
 ---
 # Change record
 
