@@ -1,0 +1,32 @@
+15:47:30 candidate itsmlab.local/lab6-candidate:9b7c21db317e, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy flag
+15:47:30 config: SLO window 28d; availability 0.995 (max burn 10); latency 0.99 under 0.3s (max burn 10); min_requests 150; interval 5s; timeout 170s; steps 5 50 % for 80 20 s
+15:47:30 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+15:47:30 gate: availability fails above 5.0 % with at least 5 5xx; latency fails above 10.0 % over 0.3s with at least 12 slow; starved below 25.0 % of the expected searches (when at least 10 expected)
+15:47:30 weights now 100 0
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+15:47:32 svcdesk-canary runs itsmlab.local/lab6-candidate:9b7c21db317e
+15:47:32 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+15:47:32 flag svcdesk-2-1 on for 0 % of searches
+15:47:32 action [closed-loop] set flag svcdesk-2-1 to 0 % (dark: the candidate serves 2.0.0's path)
+15:47:34 weights now 0 100
+15:47:34 action [closed-loop] set weights 0/100 (the candidate serves everything, flag off)
+15:47:34 flag svcdesk-2-1 on for 5 % of searches
+15:47:34 action [closed-loop] set flag svcdesk-2-1 to 5 % (candidate path on 5 % of searches)
+15:47:50 step 1 at 5 %, 15s in, window 12s: canary 15 searches (expected ~23), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 15 searches; canary target up=1
+15:47:50 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 15 searches, 0 5xx, 0 slow)
+15:47:56 step 1 at 5 %, 21s in, window 18s: canary 28 searches (expected ~35), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 28 searches; canary target up=1
+15:47:56 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 28 searches, 0 5xx, 0 slow)
+15:48:01 step 1 at 5 %, 27s in, window 20s: canary 43 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 44 searches; canary target up=1
+15:48:01 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 43 searches, 0 5xx, 0 slow)
+15:48:07 step 1 at 5 %, 32s in, window 20s: canary 31 searches (expected ~39), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 41 searches; canary target up=1
+15:48:07 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 31 searches, 0 5xx, 0 slow)
+15:48:07 ROLL BACK: no data: the canary got 0 searches in 10s where its weight 5 % predicts about 19 - its searches stopped arriving
+15:48:07 flag svcdesk-2-1 on for 0 % of searches
+15:48:07 action [closed-loop] set flag svcdesk-2-1 to 0 % (roll back): no data: the canary got 0 searches in 10s where its weight 5 % predicts about 19
+15:48:07 record: /tmp/itsmlab6-3q3ihdfe/run-5-rc.1/record/CHANGE.md
+15:48:07 outcome: rolled-back - no data: the canary got 0 searches in 10s where its weight 5 % predicts about 19 - its searches stopped arriving (38 s)

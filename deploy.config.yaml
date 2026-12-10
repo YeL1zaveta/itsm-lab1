@@ -19,4 +19,4 @@ lab6_deploy:
     - {weight: 50, min_duration: 20s}  # step passes, promote.
   timeout: 170s                        # the script's own deadline, at most 170s (the course kills it at 180 s)
   shadow: null                         # Stretch 1: {tool: nginx, min_requests: 150} - more than the 120 searches a hang may answer
-  flag: null                           # Stretch 2: {name: svcdesk-2-1, steps: [{percent: 10, min_duration: 30s}, ...]}
+  flag: {name: svcdesk-2-1, steps: [{percent: 5, min_duration: 80s}, {percent: 50, min_duration: 20s}]}   # Stretch 2 (R-31)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ai-generated: 75% - the course skeleton's plumbing; Claude wrote the gate and the record text, thresholds come from deploy.config.yaml
+# ai-generated: 80% - the course skeleton's plumbing; Claude wrote the gate, the record text and the Stretch 2 flag path (set_flag_percent is the course's helper), thresholds come from deploy.config.yaml
 #
 # deploy-skeleton.sh - the plumbing of a Lab 6 deploy.sh, and NO gate.
 #
@@ -125,6 +125,17 @@ STEP_MIN_S=()                              # STEP_WEIGHTS[i] per cent for at lea
 for d in "${step_durations[@]}"; do
   STEP_MIN_S+=("$(dur_seconds "$d")")
 done
+# Stretch 2 (R-31): in a flag run the steps are flag.steps (percent of searches on the flag), not weights
+if [[ $RELEASE_STRATEGY == flag ]]; then
+  FLAG_NAME=$(cfg flag.name)
+  mapfile -t STEP_WEIGHTS < <(yq '.lab6_deploy.flag.steps[].percent' "$CONFIG_FILE")
+  mapfile -t step_durations < <(yq '.lab6_deploy.flag.steps[].min_duration' "$CONFIG_FILE")
+  (( ${#STEP_WEIGHTS[@]} > 0 )) || die "$CONFIG_FILE: lab6_deploy.flag.steps is empty (R-31)"
+  STEP_MIN_S=()
+  for d in "${step_durations[@]}"; do
+    STEP_MIN_S+=("$(dur_seconds "$d")")
+  done
+fi
 
 # time_left_s: seconds until your own deadline (lab6_deploy.timeout). The course kills the script at 180 s, and a
 # killed run has no outcome (R-15): leave yourself the time to roll back and write the record.
@@ -252,6 +263,28 @@ prom_query() {
   esac
   [[ $value == NaN ]] && return 2
   printf '%s\n' "$value"
+}
+
+# --- the feature flag (Stretch 2, R-31) -----------------------------------------------------------------------------
+# set_flag_percent <0-100>: the course's helper. 0 = dark (the candidate serves 2.0.0's path on every search),
+# 100 = every search takes the candidate's path. It writes a fresh flags.json with flagd's fractional targeting,
+# makes it world-readable (flagd runs as user 65532) and copies it into the container; flagd notices within about a
+# second. A file flagd cannot read makes it stop watching for good, and a file with an old modification time is not
+# reloaded: so always copy a freshly written file, as here.
+set_flag_percent() {
+  local p=$1 f
+  [[ $p =~ ^[0-9]+$ ]] && (( p <= 100 )) || die "set_flag_percent: '$p' is not a whole number from 0 to 100"
+  f=$(mktemp)
+  jq -n --argjson p "$p" '{flags: {"svcdesk-2-1": {state: "ENABLED", variants: {on: true, off: false},
+    defaultVariant: "off", targeting: {fractional: [["on", $p], ["off", (100 - $p)]]}}}}' >"$f"
+  chmod 644 "$f"
+  if ! docker compose cp "$f" flagd:/etc/flagd/flags.json >/dev/null 2>&1; then
+    rm -f "$f"
+    log "set_flag_percent $p: docker compose cp into flagd failed"
+    return 1
+  fi
+  rm -f "$f"
+  log "flag svcdesk-2-1 on for $p % of searches"
 }
 
 # --- the change record (R-23, R-24, R-27) ---------------------------------------------------------------------------
@@ -404,7 +437,15 @@ LOOK_BACK_S=3          # every number of one look is read at now - 3 s, from one
 SAFETY_S=8             # roll back when less than this is left of lab6_deploy.timeout
 NO_SIGNAL_S=25         # a canary that has shown no search at all after this long in a step is dead, not slow to scrape
 LE=$LATENCY_THRESHOLD_S
-[[ $LE == *.* ]] || LE="$LE.0"          # Prometheus 3 stores le="0.3" and le="1.0"
+[[ $LE == *.* ]] || LE="$LE.0"
+# Stretch 2: in a flag run the gate judges only the searches that took the candidate's path (variant "on"); the
+# canary's total searches (both variants) tell how many of them the flag percent predicts. In a canary run the
+# flag is on for every request, so nothing changes there.
+VAR_M=""
+if [[ $RELEASE_STRATEGY == flag ]]; then
+  VAR_M=', feature_flag_variant="on"'
+  MIN_EXPECTED=10    # at 5 % of ~40 searches a second a 10 s window predicts only ~20 on-searches: judge from 10
+fi          # Prometheus 3 stores le="0.3" and le="1.0"
 
 SEL_C='job="svcdesk", track="canary", http_route="/kb/search"'
 SEL_S='job="svcdesk", track="stable", http_route="/kb/search"'
@@ -423,13 +464,17 @@ count_q() {
 look() {
   local win=$1 cum=$2 at good
   at=$(( $(now_s) - LOOK_BACK_S ))
-  N=$(count_q "$SEL_C" count "" "$win" "$at") || return 1
-  BAD=$(count_q "$SEL_C" count ", http_response_status_code=~\"5..\"" "$win" "$at") || return 1
-  good=$(count_q "$SEL_C" bucket ", le=\"$LE\"" "$win" "$at") || return 1
+  N=$(count_q "$SEL_C" count "$VAR_M" "$win" "$at") || return 1
+  BAD=$(count_q "$SEL_C" count ", http_response_status_code=~\"5..\"$VAR_M" "$win" "$at") || return 1
+  good=$(count_q "$SEL_C" bucket ", le=\"$LE\"$VAR_M" "$win" "$at") || return 1
   N_STABLE=$(count_q "$SEL_S" count "" "$win" "$at") || return 1
-  NCUM=$(count_q "$SEL_C" count "" "$cum" "$at") || return 1
-  N10=$(count_q "$SEL_C" count "" "$GRACE_S" "$at") || return 1         # the starvation check uses the shortest window:
+  NCUM=$(count_q "$SEL_C" count "$VAR_M" "$cum" "$at") || return 1
+  N10=$(count_q "$SEL_C" count "$VAR_M" "$GRACE_S" "$at") || return 1         # the starvation check uses the shortest window:
   NS10=$(count_q "$SEL_S" count "" "$GRACE_S" "$at") || return 1        # a hang shows up in 10 s, not in 20
+  if [[ $RELEASE_STRATEGY == flag ]]; then
+    NT=$(count_q "$SEL_C" count "" "$win" "$at") || return 1             # all the canary's searches, on and off
+    NT10=$(count_q "$SEL_C" count "" "$GRACE_S" "$at") || return 1
+  fi
   SLOW=$(calc "$N - $good")
   if check "$SLOW < 0"; then SLOW=0; fi
 }
@@ -438,8 +483,13 @@ look() {
 roll_back() {
   local reason=$1
   log "ROLL BACK: $reason"
-  set_weights 100 0 || set_weights 100 0 || die "could not roll back: Caddy refused the weights twice"
-  record_action closed-loop "set weights 100/0 (roll back): ${reason:0:90}"
+  if [[ $RELEASE_STRATEGY == flag ]]; then
+    set_flag_percent 0 || set_flag_percent 0 || die "could not roll back: flagd did not take the flag twice"
+    record_action closed-loop "set flag svcdesk-2-1 to 0 % (roll back): ${reason:0:80}"
+  else
+    set_weights 100 0 || set_weights 100 0 || die "could not roll back: Caddy refused the weights twice"
+    record_action closed-loop "set weights 100/0 (roll back): ${reason:0:90}"
+  fi
   finish rolled-back "$reason"
 }
 
@@ -455,12 +505,26 @@ if ! start_canary "$CANDIDATE"; then
 fi
 record_action closed-loop "start svcdesk-canary with the candidate at weight 0"
 
+# 1b. flag run: the flag goes off first (the candidate behaves as 2.0.0), only then does the canary take all traffic
+if [[ $RELEASE_STRATEGY == flag ]]; then
+  set_flag_percent 0 || roll_back "could not switch the flag off before the candidate takes traffic"
+  record_action closed-loop "set flag svcdesk-2-1 to 0 % (dark: the candidate serves 2.0.0's path)"
+  sleep 2                                                # flagd notices a new file within about a second
+  set_weights 0 100 || roll_back "could not route traffic to the dark candidate"
+  record_action closed-loop "set weights 0/100 (the candidate serves everything, flag off)"
+fi
+
 # 2. the steps
 for i in "${!STEP_WEIGHTS[@]}"; do
   w=${STEP_WEIGHTS[$i]}
   min_s=${STEP_MIN_S[$i]}
-  set_weights $(( 100 - w )) "$w" || roll_back "could not set the weights $(( 100 - w ))/$w"
-  record_action closed-loop "set weights $(( 100 - w ))/$w (canary at $w %)"
+  if [[ $RELEASE_STRATEGY == flag ]]; then
+    set_flag_percent "$w" || roll_back "could not set the flag to $w %"
+    record_action closed-loop "set flag svcdesk-2-1 to $w % (candidate path on $w % of searches)"
+  else
+    set_weights $(( 100 - w )) "$w" || roll_back "could not set the weights $(( 100 - w ))/$w"
+    record_action closed-loop "set weights $(( 100 - w ))/$w (canary at $w %)"
+  fi
   step_start=$(now_s)
   prom_fails=0
   canary_seen=0          # 1 once Prometheus has shown a search on the canary in this step
@@ -482,7 +546,11 @@ for i in "${!STEP_WEIGHTS[@]}"; do
     prom_fails=0
     if check "$NCUM > 0"; then canary_seen=1; fi
     up=$(prom_query 'min(up{job="svcdesk", track="canary"}) or vector(0)' "$(( $(now_s) - LOOK_BACK_S ))") || up="?"
-    exp=$(calc "$N_STABLE * $w / (100 - $w)")           # the canary searches this weight predicts, from the stable build's
+    if [[ $RELEASE_STRATEGY == flag ]]; then
+      exp=$(calc "$NT * $w / 100")                        # the on-searches the flag percent predicts, of all the canary's
+    else
+      exp=$(calc "$N_STABLE * $w / (100 - $w)")           # the canary searches this weight predicts, from the stable build's
+    fi
     bad_share=0; slow_share=0
     if check "$N > 0"; then
       bad_share=$(calc "$BAD / $N")
@@ -496,7 +564,11 @@ for i in "${!STEP_WEIGHTS[@]}"; do
     if check "$SLOW >= $MIN_BAD_SLOW && $slow_share > $LATENCY_THRESHOLD"; then
       roll_back "latency: $(whole "$SLOW") of $(whole "$N") canary searches were slower than ${LATENCY_THRESHOLD_S}s ($(pct "$slow_share") %) against a $(pct "$LATENCY_THRESHOLD") % threshold at weight $w"
     fi
-    exp10=$(calc "$NS10 * $w / (100 - $w)")
+    if [[ $RELEASE_STRATEGY == flag ]]; then
+      exp10=$(calc "$NT10 * $w / 100")
+    else
+      exp10=$(calc "$NS10 * $w / (100 - $w)")
+    fi
     if (( canary_seen )); then
       # Prometheus has shown this canary answering and now it does not: it stopped (a hang), judged over the shortest window
       if check "$exp10 >= $MIN_EXPECTED && $N10 < $STARVED_RATIO * $exp10"; then
@@ -514,6 +586,11 @@ for i in "${!STEP_WEIGHTS[@]}"; do
 done
 
 # 3. every step passed: promote in one call
-set_weights 0 100 || die "could not promote: Caddy refused the weights 0/100"
-record_action closed-loop "set weights 0/100 (promote: every step passed)"
+if [[ $RELEASE_STRATEGY == flag ]]; then
+  set_flag_percent 100 || die "could not promote: flagd did not take the flag at 100 %"
+  record_action closed-loop "set flag svcdesk-2-1 to 100 % (promote: every step passed)"
+else
+  set_weights 0 100 || die "could not promote: Caddy refused the weights 0/100"
+  record_action closed-loop "set weights 0/100 (promote: every step passed)"
+fi
 finish promoted "every step passed: both SLIs within their thresholds over at least $MIN_REQUESTS canary searches per step"

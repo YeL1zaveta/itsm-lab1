@@ -1,0 +1,26 @@
+19:41:30 candidate itsmlab.local/lab6-candidate:f90f22278715, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+19:41:30 config: SLO window 28d; availability 0.995 (max burn 10); latency 0.99 under 0.3s (max burn 10); min_requests 150; interval 5s; timeout 170s; steps 5 50 % for 80 20 s
+19:41:30 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+19:41:30 gate: availability fails above 5.0 % with at least 5 5xx; latency fails above 10.0 % over 0.3s with at least 12 slow; starved below 25.0 % of the expected searches (when at least 20 expected)
+19:41:30 weights now 100 0
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+19:41:36 svcdesk-canary runs itsmlab.local/lab6-candidate:f90f22278715
+19:41:36 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+19:41:36 weights now 95 5
+19:41:36 action [closed-loop] set weights 95/5 (canary at 5 %)
+19:41:51 step 1 at 5 %, 15s in, window 12s: canary 16 searches (expected ~24), 5xx 0 = 0.0 %, slow 9 = 60.0 %; step total 16 searches; canary target up=1
+19:41:51 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 16 searches, 0 5xx, 9 slow)
+19:41:57 step 1 at 5 %, 20s in, window 17s: canary 26 searches (expected ~34), 5xx 0 = 0.0 %, slow 10 = 40.0 %; step total 26 searches; canary target up=1
+19:41:57 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 26 searches, 0 5xx, 10 slow)
+19:42:02 step 1 at 5 %, 26s in, window 20s: canary 39 searches (expected ~40), 5xx 0 = 0.0 %, slow 16 = 41.4 %; step total 36 searches; canary target up=1
+19:42:02 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 39 searches, 0 5xx, 16 slow)
+19:42:02 ROLL BACK: latency: 16 of 39 canary searches were slower than 0.3s (41.4 %) against a 10.0 % threshold at weight 5
+19:42:02 weights now 100 0
+19:42:02 action [closed-loop] set weights 100/0 (roll back): latency: 16 of 39 canary searches were slower than 0.3s (41.4 %) against a 10.0 % threshol
+19:42:02 record: /tmp/itsmlab6-k35kj2bw/run-3-rc.3/record/CHANGE.md
+19:42:02 outcome: rolled-back - latency: 16 of 39 canary searches were slower than 0.3s (41.4 %) against a 10.0 % threshold at weight 5 (32 s)

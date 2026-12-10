@@ -1,0 +1,59 @@
+16:14:54 candidate itsmlab.local/lab6-candidate:b11486594839, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy flag
+16:14:54 config: SLO window 28d; availability 0.995 (max burn 10); latency 0.99 under 0.3s (max burn 10); min_requests 150; interval 5s; timeout 170s; steps 5 50 % for 80 20 s
+16:14:54 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+16:14:54 gate: availability fails above 5.0 % with at least 5 5xx; latency fails above 10.0 % over 0.3s with at least 12 slow; starved below 25.0 % of the expected searches (when at least 10 expected)
+16:14:54 weights now 100 0
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+16:14:55 svcdesk-canary runs itsmlab.local/lab6-candidate:b11486594839
+16:14:56 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+16:14:56 flag svcdesk-2-1 on for 0 % of searches
+16:14:56 action [closed-loop] set flag svcdesk-2-1 to 0 % (dark: the candidate serves 2.0.0's path)
+16:14:58 weights now 0 100
+16:14:58 action [closed-loop] set weights 0/100 (the candidate serves everything, flag off)
+16:14:58 flag svcdesk-2-1 on for 5 % of searches
+16:14:58 action [closed-loop] set flag svcdesk-2-1 to 5 % (candidate path on 5 % of searches)
+16:15:14 step 1 at 5 %, 15s in, window 12s: canary 15 searches (expected ~23), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 15 searches; canary target up=1
+16:15:14 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 15 searches, 0 5xx, 0 slow)
+16:15:19 step 1 at 5 %, 21s in, window 18s: canary 26 searches (expected ~35), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 26 searches; canary target up=1
+16:15:19 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 26 searches, 0 5xx, 0 slow)
+16:15:25 step 1 at 5 %, 26s in, window 20s: canary 36 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 38 searches; canary target up=1
+16:15:25 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 36 searches, 0 5xx, 0 slow)
+16:15:31 step 1 at 5 %, 32s in, window 20s: canary 45 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 53 searches; canary target up=1
+16:15:31 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 45 searches, 0 5xx, 0 slow)
+16:15:36 step 1 at 5 %, 38s in, window 20s: canary 39 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 58 searches; canary target up=1
+16:15:36 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 39 searches, 0 5xx, 0 slow)
+16:15:42 step 1 at 5 %, 43s in, window 20s: canary 29 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 63 searches; canary target up=1
+16:15:42 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 29 searches, 0 5xx, 0 slow)
+16:15:48 step 1 at 5 %, 49s in, window 20s: canary 20 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 70 searches; canary target up=1
+16:15:48 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 20 searches, 0 5xx, 0 slow)
+16:15:53 step 1 at 5 %, 55s in, window 20s: canary 40 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 88 searches; canary target up=1
+16:15:54 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 40 searches, 0 5xx, 0 slow)
+16:15:59 step 1 at 5 %, 61s in, window 20s: canary 45 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 100 searches; canary target up=1
+16:15:59 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 45 searches, 0 5xx, 0 slow)
+16:16:05 step 1 at 5 %, 66s in, window 20s: canary 47 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 112 searches; canary target up=1
+16:16:05 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 47 searches, 0 5xx, 0 slow)
+16:16:11 step 1 at 5 %, 72s in, window 20s: canary 41 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 123 searches; canary target up=1
+16:16:11 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 41 searches, 0 5xx, 0 slow)
+16:16:16 step 1 at 5 %, 78s in, window 20s: canary 40 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 134 searches; canary target up=1
+16:16:16 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 40 searches, 0 5xx, 0 slow)
+16:16:22 step 1 at 5 %, 83s in, window 20s: canary 37 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 144 searches; canary target up=1
+16:16:22 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 37 searches, 0 5xx, 0 slow)
+16:16:28 step 1 at 5 %, 89s in, window 20s: canary 36 searches (expected ~40), 5xx 0 = 0.0 %, slow 0 = 0.0 %; step total 153 searches; canary target up=1
+16:16:28 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 36 searches, 0 5xx, 0 slow)
+16:16:28 step 1 passed: 153 canary searches in 89 s at 5 %
+16:16:28 flag svcdesk-2-1 on for 50 % of searches
+16:16:28 action [closed-loop] set flag svcdesk-2-1 to 50 % (candidate path on 50 % of searches)
+16:16:44 step 2 at 50 %, 15s in, window 12s: canary 226 searches (expected ~240), 5xx 2 = 1.1 %, slow 0 = 0.0 %; step total 226 searches; canary target up=1
+16:16:44 action [read-only] read the canary's SLIs from Prometheus (step 2, 50 %: 226 searches, 2 5xx, 0 slow)
+16:16:49 step 2 at 50 %, 21s in, window 18s: canary 340 searches (expected ~360), 5xx 2 = 0.7 %, slow 0 = 0.0 %; step total 340 searches; canary target up=1
+16:16:49 action [read-only] read the canary's SLIs from Prometheus (step 2, 50 %: 340 searches, 2 5xx, 0 slow)
+16:16:49 step 2 passed: 340 canary searches in 21 s at 50 %
+16:16:50 flag svcdesk-2-1 on for 100 % of searches
+16:16:50 action [closed-loop] set flag svcdesk-2-1 to 100 % (promote: every step passed)
+16:16:50 record: /tmp/itsmlab6-t37qva0w/run-6-rc.2/record/CHANGE.md
+16:16:50 outcome: promoted - every step passed: both SLIs within their thresholds over at least 150 canary searches per step (117 s)

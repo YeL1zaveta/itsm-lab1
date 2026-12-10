@@ -1,0 +1,22 @@
+19:43:03 candidate itsmlab.local/lab6-candidate:95f9a0f35d6d, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+19:43:03 config: SLO window 28d; availability 0.995 (max burn 10); latency 0.99 under 0.3s (max burn 10); min_requests 150; interval 5s; timeout 170s; steps 5 50 % for 80 20 s
+19:43:03 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+19:43:03 gate: availability fails above 5.0 % with at least 5 5xx; latency fails above 10.0 % over 0.3s with at least 12 slow; starved below 25.0 % of the expected searches (when at least 20 expected)
+19:43:03 weights now 100 0
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+19:43:05 svcdesk-canary runs itsmlab.local/lab6-candidate:95f9a0f35d6d
+19:43:05 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+19:43:05 weights now 95 5
+19:43:05 action [closed-loop] set weights 95/5 (canary at 5 %)
+19:43:20 step 1 at 5 %, 15s in, window 12s: canary 22 searches (expected ~24), 5xx 10 = 43.6 %, slow 0 = 0.0 %; step total 22 searches; canary target up=1
+19:43:21 action [read-only] read the canary's SLIs from Prometheus (step 1, 5 %: 22 searches, 10 5xx, 0 slow)
+19:43:21 ROLL BACK: availability: 10 of 22 canary searches failed (43.6 %) against a 5.0 % threshold at weight 5
+19:43:21 weights now 100 0
+19:43:21 action [closed-loop] set weights 100/0 (roll back): availability: 10 of 22 canary searches failed (43.6 %) against a 5.0 % threshold at weight
+19:43:21 record: /tmp/itsmlab6-k35kj2bw/run-4-rc.4/record/CHANGE.md
+19:43:21 outcome: rolled-back - availability: 10 of 22 canary searches failed (43.6 %) against a 5.0 % threshold at weight 5 (19 s)
