@@ -304,12 +304,12 @@ an emergency change if a release had to skip the canary steps.
 
 ## Risk and what bounds it
 
-While a candidate is being judged, users can lose requests only through the share of traffic it receives. At weight 10
-the canary gets about 4 of the 40 searches a second, so a candidate that fails 30 to 60 percent of them costs
-about 1 to 2.4 failures a second until the gate acts. The gate reads Prometheus every few seconds over a window of
-10 to 20 seconds, so it reacts within about 15 seconds, which is roughly 20 to 40 failures, far below the ceiling of
+While a candidate is being judged, users can lose requests only through the share of traffic it receives. At weight 5
+the canary gets about 2 of the 40 searches a second, so a candidate that fails 30 to 60 percent of them costs
+about 0.6 to 1.2 failures a second until the gate acts. The gate reads Prometheus every few seconds over a window of
+10 to 20 seconds, so it reacts within about 15 seconds, which is roughly 10 to 20 failures, far below the ceiling of
 150. A candidate that stops answering is caught because its searches stop arriving in Prometheus although the stable
-build keeps receiving traffic. The rollback is one admin call that moves the weights from 90/10 to 100/0 without a
+build keeps receiving traffic. The rollback is one admin call that moves the weights from 95/5 to 100/0 without a
 moment at 0/0, and the stable build is never restarted.
 EOF
 }

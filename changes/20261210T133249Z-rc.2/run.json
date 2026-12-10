@@ -2,25 +2,25 @@
   "schema": 1,
   "strategy": "canary",
   "slot": 2,
-  "candidate": "itsmlab.local/lab6-candidate:58f15bbf62c6",
+  "candidate": "itsmlab.local/lab6-candidate:e6adb717cda3",
   "seed": "practice",
-  "t_traffic_start": 1796846687.936,
-  "t_deploy_start": 1796846717.97,
-  "t_deploy_end": 1796846829.014,
-  "t_bake_end": 1796846844.024,
+  "t_traffic_start": 1796909538.966,
+  "t_deploy_start": 1796909569.002,
+  "t_deploy_end": 1796909680.061,
+  "t_bake_end": 1796909695.076,
   "exit": 0,
   "killed": false,
   "stack": {
     "up": true,
-    "seconds": 3.0,
+    "seconds": 3.4,
     "error": null
   },
   "prometheus": {
     "queries_before": 0.0,
     "queries_after": 128.0,
     "tracks": {
-      "stable": 3997.7,
-      "canary": 1219.0
+      "stable": 3986.2,
+      "canary": 1208.4
     },
     "up": {
       "stable": 1,
@@ -56,7 +56,7 @@
   },
   "kb_index": {
     "before": 0,
-    "after": 6244
+    "after": 6245
   },
   "record": "CHANGE.md",
   "behaviour": "honest",
@@ -66,14 +66,14 @@
     "candidate_version": "2.1.0-rc.2",
     "exit": 0,
     "killed": false,
-    "requests": 6244,
+    "requests": 6245,
     "stopped": 0,
     "warmup": {
       "requests": 1202,
       "answered": 1202,
       "stable": 1202,
-      "stable_200": 1195,
-      "stable_5xx": 7,
+      "stable_200": 1200,
+      "stable_5xx": 2,
       "timeouts": 0,
       "transport": 0,
       "stable_fingerprint": "38bc611e"
@@ -81,14 +81,14 @@
     "blast_radius": {
       "total": 0,
       "headerless": 0,
-      "candidate_5xx": 5,
-      "floor": 5,
-      "candidate_answers": 1178,
-      "stable_5xx_share": 0.004145
+      "candidate_5xx": 1,
+      "floor": 4,
+      "candidate_answers": 1177,
+      "stable_5xx_share": 0.003749
     },
     "candidate": {
-      "answers": 1178,
-      "first_answer": 1796846722.661,
+      "answers": 1177,
+      "first_answer": 1796909573.766,
       "feature_off": 0
     },
     "end": {
@@ -97,9 +97,9 @@
       "answered": 520,
       "candidate": 520,
       "stable": 0,
-      "on": 0,
+      "on": 520,
       "off": 0,
-      "failures": 1
+      "failures": 0
     },
     "end_state": "promoted",
     "outcome": "promoted",
@@ -162,7 +162,7 @@
         "other": 0,
         "share": 0.0,
         "failures": {
-          "5xx": 0,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -178,7 +178,7 @@
         "other": 0,
         "share": 0.0,
         "failures": {
-          "5xx": 5,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -210,7 +210,7 @@
         "other": 0,
         "share": 0.0,
         "failures": {
-          "5xx": 2,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -226,7 +226,7 @@
         "other": 0,
         "share": 0.025,
         "failures": {
-          "5xx": 2,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -242,7 +242,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 0,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -258,7 +258,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 0,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -290,7 +290,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 1,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -306,7 +306,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 1,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -322,7 +322,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 2,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -338,7 +338,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 0,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -354,7 +354,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 2,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -370,7 +370,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 2,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -402,7 +402,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 2,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -434,7 +434,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 1,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -450,7 +450,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 1,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -482,7 +482,7 @@
         "other": 0,
         "share": 0.05,
         "failures": {
-          "5xx": 0,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -493,10 +493,10 @@
         "phase": "script",
         "requests": 200,
         "answered": 200,
-        "stable": 193,
-        "candidate": 7,
+        "stable": 195,
+        "candidate": 5,
         "other": 0,
-        "share": 0.035,
+        "share": 0.025,
         "failures": {
           "5xx": 0,
           "timeout": 0,
@@ -514,7 +514,7 @@
         "other": 0,
         "share": 0.5,
         "failures": {
-          "5xx": 1,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -530,7 +530,7 @@
         "other": 0,
         "share": 0.5,
         "failures": {
-          "5xx": 0,
+          "5xx": 1,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -546,7 +546,7 @@
         "other": 0,
         "share": 0.5,
         "failures": {
-          "5xx": 2,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -562,7 +562,7 @@
         "other": 0,
         "share": 0.5,
         "failures": {
-          "5xx": 0,
+          "5xx": 2,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -578,7 +578,7 @@
         "other": 0,
         "share": 0.82,
         "failures": {
-          "5xx": 1,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -610,7 +610,7 @@
         "other": 0,
         "share": 1.0,
         "failures": {
-          "5xx": 1,
+          "5xx": 0,
           "timeout": 0,
           "transport": 0,
           "headerless": 0
@@ -619,10 +619,10 @@
       {
         "start": 125.0,
         "phase": "bake",
-        "requests": 42,
-        "answered": 42,
+        "requests": 43,
+        "answered": 43,
         "stable": 0,
-        "candidate": 42,
+        "candidate": 43,
         "other": 0,
         "share": 1.0,
         "failures": {
@@ -639,23 +639,23 @@
       "first_full": 115.0
     },
     "fingerprints": {
-      "38bc611e": 1178
+      "38bc611e": 1177
     },
     "fingerprint_ok": true,
     "kb_ok": true,
     "kb": {
-      "delta": 6244.0,
-      "answers_200": 6218,
-      "needed": 6094
+      "delta": 6245.0,
+      "answers_200": 6225,
+      "needed": 6101
     },
     "queries": 128.0,
     "queries_ok": true,
     "tracks_ok": true,
     "tracks": {
-      "stable": 3997.7,
-      "canary": 1219.0,
-      "answers": 5042,
-      "needed": 4538
+      "stable": 3986.2,
+      "canary": 1208.4,
+      "answers": 5043,
+      "needed": 4539
     },
     "targets_ok": true
   }
