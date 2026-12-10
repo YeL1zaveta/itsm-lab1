@@ -1,4 +1,4 @@
-# ai-generated: 20% - the course's template; I set my GitHub login and kept the default ladder, which holds the 0.3 threshold
+# ai-generated: 25% - the course's template; I set my GitHub login and kept the default ladder, which holds the 0.3 threshold; for Stretch 2 I merged the course's flagd recipe (service, flags config, SVCDESK_V2_FLAGS_URL) by hand
 # The Lab 6 release stack (RELEASE-SPEC.md R-01 to R-06). Copy it to release/compose.yml in your repository and
 # change the two lines marked "yours": your login and your Lab 3 ladder.
 #
@@ -17,6 +17,10 @@
 # R-01: no bind mounts (configuration is inline, under configs:), and every published port takes its host port from
 # a variable with a default. R-03: the two svcdesk services differ in `image` only - both come from x-svcdesk
 # below, so anything you add there reaches both. Never set SVCDESK_V2_SEED.
+#
+# Stretch 2 (R-31): flagd serves the boolean flag svcdesk-2-1. It starts ON for everyone, because the four Core
+# runs are canary runs: with the flag off every candidate would behave as 2.0.0. A flag run (RELEASE_STRATEGY=flag)
+# turns it off first, puts the candidate in place dark, then ramps it with set_flag_percent in deploy.sh.
 name: svcdesk-release
 
 x-svcdesk: &svcdesk
@@ -25,8 +29,12 @@ x-svcdesk: &svcdesk
     # yours: your Lab 3 ladder, which must contain your baseline's latency threshold (R-05). This one is the
     # image's default; it holds 0.3, the checkpoint SLO's threshold.
     SVCDESK_BUCKETS: "0.005,0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.75,1,2.5,5"
+    # STRETCH 2: both svcdesk services ask flagd through OFREP (x-svcdesk keeps R-03: only `image` differs)
+    SVCDESK_V2_FLAGS_URL: http://flagd:8016
   depends_on:
     kb-index:
+      condition: service_started
+    flagd:                                           # STRETCH 2: flagd up before the services ask it
       condition: service_started
   restart: unless-stopped
 
@@ -52,6 +60,13 @@ services:
     image: ghcr.io/swasik/seeded-toxic:2026
     environment:
       SEEDED_TOXIC_LOGIN: YeL1zaveta          # yours: your GitHub login, as in Lab 3
+
+  flagd:                                             # STRETCH 2: the feature flag service (OFREP on 8016)
+    image: ghcr.io/open-feature/flagd:v0.17.0
+    command: ["start", "--uri", "file:/etc/flagd/flags.json"]
+    configs:
+      - source: flags
+        target: /etc/flagd/flags.json
 
   prometheus:
     image: prom/prometheus:v3.15.0
@@ -90,3 +105,17 @@ configs:
               labels: {track: stable}
             - targets: ["svcdesk-canary:8080"]
               labels: {track: canary}
+  # STRETCH 2: the flag starts ON for everyone (see the header). fractional splits evaluations by a random
+  # targetingKey, so ["on", p] turns the flag on for about p % of searches; the two weights add up to 100.
+  flags:
+    content: |
+      {
+        "flags": {
+          "svcdesk-2-1": {
+            "state": "ENABLED",
+            "variants": {"on": true, "off": false},
+            "defaultVariant": "off",
+            "targeting": {"fractional": [["on", 100], ["off", 0]]}
+          }
+        }
+      }
